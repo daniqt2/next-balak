@@ -1,7 +1,15 @@
 'use client';
 
-import { useEffect } from 'react';
-import { MapContainer, TileLayer, useMap, Marker, Popup } from 'react-leaflet';
+import { useEffect, useRef } from 'react';
+import {
+  MapContainer,
+  TileLayer,
+  useMap,
+  Marker,
+  Popup,
+  CircleMarker,
+} from 'react-leaflet';
+import type { RawTrackPoint } from '@/lib/elevation-profile';
 import 'leaflet/dist/leaflet.css';
 import {
   BASEMAP_ATTRIBUTION,
@@ -69,10 +77,14 @@ interface GPXLayerProps {
       weight?: number;
     };
   };
+  onTrackLoaded?: (points: RawTrackPoint[]) => void;
 }
 
-function GPXLayer({ gpxUrl, options }: GPXLayerProps) {
+function GPXLayer({ gpxUrl, options, onTrackLoaded }: GPXLayerProps) {
   const map = useMap();
+  // Kept in a ref so a new callback identity doesn't reload the GPX layer
+  const onTrackLoadedRef = useRef(onTrackLoaded);
+  onTrackLoadedRef.current = onTrackLoaded;
 
   useEffect(() => {
     if (!map || !gpxUrl) return;
@@ -102,12 +114,21 @@ function GPXLayer({ gpxUrl, options }: GPXLayerProps) {
     // Create GPX layer
     const gpx = new (L as any).GPX(gpxUrl, defaultOptions);
 
+    // leaflet-gpx attaches elevation to each LatLng as `meta.ele`
+    const trackPoints: RawTrackPoint[] = [];
+    gpx.on('addline', function (e: any) {
+      for (const ll of e.line.getLatLngs() as any[]) {
+        trackPoints.push({ lat: ll.lat, lng: ll.lng, ele: ll.meta?.ele ?? null });
+      }
+    });
+
     // Fit map to GPX bounds when loaded
     gpx.on('loaded', function (e: any) {
       const bounds = e.target.getBounds();
       if (bounds.isValid()) {
         map.fitBounds(bounds, { padding: [20, 20] });
       }
+      onTrackLoadedRef.current?.(trackPoints);
     });
 
     // Add error handling
@@ -139,7 +160,19 @@ interface GPXMapProps {
   zoom?: number;
   collMarkers?: MapMarker[];
   coffeeStopMarkers?: MapMarker[];
+  onTrackLoaded?: (points: RawTrackPoint[]) => void;
+  /** Point highlighted from the elevation profile hover */
+  highlightPoint?: { lat: number; lng: number } | null;
 }
+
+// Module-level so GPXLayer's effect doesn't see new options on every render
+const ROUTE_LAYER_OPTIONS: GPXLayerProps['options'] = {
+  polyline_options: {
+    color: '#5a6068', //
+    opacity: 0.9,
+    weight: 5,
+  },
+};
 
 export default function GPXMap({
   gpxUrl,
@@ -149,6 +182,8 @@ export default function GPXMap({
   zoom = 10,
   collMarkers = [],
   coffeeStopMarkers = [],
+  onTrackLoaded,
+  highlightPoint,
 }: GPXMapProps) {
   if (!gpxUrl) {
     return (
@@ -178,14 +213,21 @@ export default function GPXMap({
         />
         <GPXLayer
           gpxUrl={gpxUrl}
-          options={{
-            polyline_options: {
-              color: '#5a6068', //
-              opacity: 0.9,
-              weight: 5,
-            },
-          }}
+          options={ROUTE_LAYER_OPTIONS}
+          onTrackLoaded={onTrackLoaded}
         />
+        {highlightPoint && (
+          <CircleMarker
+            center={[highlightPoint.lat, highlightPoint.lng]}
+            radius={7}
+            pathOptions={{
+              color: '#16181b',
+              weight: 2,
+              fillColor: '#bfe23a',
+              fillOpacity: 1,
+            }}
+          />
+        )}
         {collMarkers.map(
           (m, i) =>
             m.lat != null &&

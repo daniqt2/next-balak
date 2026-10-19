@@ -1,8 +1,15 @@
 'use client';
 
+import { useCallback, useState } from 'react';
 import dynamic from 'next/dynamic';
 import AnimatedSection from '@/components/ui/AnimatedSection';
 import { Download } from 'lucide-react';
+import ElevationProfile from './ElevationProfile';
+import {
+  buildElevationProfile,
+  type ElevationProfile as Profile,
+  type RawTrackPoint,
+} from '@/lib/elevation-profile';
 
 const GPXMap = dynamic(() => import('./GPXMap'), {
   ssr: false,
@@ -27,6 +34,8 @@ interface RouteGPXMapProps {
   className?: string;
   collMarkers?: MapMarker[];
   coffeeStopMarkers?: MapMarker[];
+  /** Uphill metres from Contentful, shown in the elevation profile stats */
+  elevationGain?: number | null;
 }
 
 export default function RouteGPXMap({
@@ -38,7 +47,16 @@ export default function RouteGPXMap({
   className = '',
   collMarkers,
   coffeeStopMarkers,
+  elevationGain,
 }: RouteGPXMapProps) {
+  const [profile, setProfile] = useState<Profile | null>(null);
+  const [activeIndex, setActiveIndex] = useState<number | null>(null);
+
+  const handleTrackLoaded = useCallback((points: RawTrackPoint[]) => {
+    setProfile(buildElevationProfile(points));
+    setActiveIndex(null);
+  }, []);
+
   if (!gpxUrl) {
     return null;
   }
@@ -94,7 +112,19 @@ export default function RouteGPXMap({
           className="mb-6"
           collMarkers={collMarkers}
           coffeeStopMarkers={coffeeStopMarkers}
+          onTrackLoaded={handleTrackLoaded}
+          highlightPoint={
+            profile && activeIndex != null ? profile.points[activeIndex] : null
+          }
         />
+        {profile && (
+          <ElevationProfile
+            profile={profile}
+            elevationGain={elevationGain}
+            activeIndex={activeIndex}
+            onActiveIndexChange={setActiveIndex}
+          />
+        )}
       </div>
     </AnimatedSection>
   );

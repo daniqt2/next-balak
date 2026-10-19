@@ -164,6 +164,7 @@ export default async function RouteDetailPage({
                   fileName={(route as any).gpx.fileName}
                   collMarkers={collMarkers}
                   coffeeStopMarkers={coffeeStopMarkers}
+                  elevationGain={route.elevation}
                 />
               ) : (
                 <AnimatedSection delay={200}>
