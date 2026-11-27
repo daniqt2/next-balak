@@ -40,7 +40,7 @@ export const metadata: Metadata = {
     apple: '/og-image.png',
   },
   metadataBase: new URL(
-    process.env.NEXT_PUBLIC_SITE_URL || 'https://balak.ride'
+    process.env.NEXT_PUBLIC_SITE_URL || 'https://www.balakride.com'
   ),
   openGraph: {
     title: siteTitle,

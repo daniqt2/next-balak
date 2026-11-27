@@ -8,6 +8,14 @@ import RichTextRenderer from '@/components/ui/RichTextRenderer';
 import type { Route } from '@/contentful-types';
 import PageHeader from '@/components/headers/pageHeader';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
+import {
+  breadcrumbJsonLd,
+  collectionDescription,
+  collectionPath,
+  collectionTitle,
+  decodeParam,
+} from '@/lib/seo';
+import { serializeJsonLd } from '@/lib/structured-data';
 import RouteGroupMultiGPXMap from '@/components/maps/RouteGroupMultiGPXMap';
 
 /** Revalidate every 10 min so new routes in the collection appear without redeploy */
@@ -20,20 +28,22 @@ interface RouteGroupDetailPageProps {
 export async function generateMetadata({
   params,
 }: RouteGroupDetailPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = decodeParam((await params).slug);
   try {
     const data = await getRouteGroupBySlugCached(slug);
     const routeGroup = data?.routeGroupCollection?.items?.[0];
     if (!routeGroup) notFound();
-    const title = routeGroup.title ?? 'Colección';
-    const description =
-      (typeof routeGroup.description === 'string'
-        ? routeGroup.description.slice(0, 160)
-        : null) ?? `Colección de rutas: ${title}.`;
+    const title = collectionTitle(routeGroup.title);
+    const description = collectionDescription(
+      routeGroup.title,
+      typeof routeGroup.description === 'string' ? routeGroup.description : null
+    );
+    const canonical = collectionPath(routeGroup.slug ?? slug);
     return {
       title,
       description,
-      openGraph: { title: `${title} | BALAK RIDE`, description },
+      alternates: { canonical },
+      openGraph: { title: `${title} | BALAK RIDE`, description, url: canonical },
     };
   } catch {
     notFound();
@@ -43,7 +53,7 @@ export async function generateMetadata({
 export default async function RouteGroupDetailPage({
   params,
 }: RouteGroupDetailPageProps) {
-  const { slug } = await params;
+  const slug = decodeParam((await params).slug);
   try {
     const data = await getRouteGroupBySlugCached(slug);
     const routeGroup = data?.routeGroupCollection?.items?.[0];
@@ -56,6 +66,16 @@ export default async function RouteGroupDetailPage({
       <div className="min-h-screen" style={{ paddingTop: '64px' }}>
         <RouteGroupHero routeGroup={routeGroup} />
 
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd(breadcrumbJsonLd([
+            { name: 'Rutas', path: '/rutas' },
+            {
+              name: routeGroup.title ?? 'Colección',
+              path: collectionPath(routeGroup.slug ?? slug),
+            },
+          ])) }}
+        />
         <Breadcrumbs
           items={[
             { label: 'Rutas', href: '/rutas' },

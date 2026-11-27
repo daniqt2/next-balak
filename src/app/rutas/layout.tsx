@@ -1,13 +1,15 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Rutas',
+  title: 'Rutas de ciclismo en España',
   description:
-    'Descubre nuestras rutas de ciclismo favoritas. Distancia, desnivel, dificultad y paradas de café.',
+    'Rutas de ciclismo de carretera y gravel en España: Madrid, Sierra Norte, Pirineo y más. Distancia, desnivel, mapa, GPX y paradas de café.',
+  alternates: { canonical: '/rutas' },
   openGraph: {
-    title: 'Rutas | BALAK RIDE',
+    url: '/rutas',
+    title: 'Rutas de ciclismo en España | BALAK RIDE',
     description:
-      'Descubre nuestras rutas de ciclismo favoritas. Distancia, desnivel, dificultad y paradas de café.',
+      'Rutas de ciclismo de carretera y gravel en España: Madrid, Sierra Norte, Pirineo y más. Distancia, desnivel, mapa, GPX y paradas de café.',
   },
 };
 

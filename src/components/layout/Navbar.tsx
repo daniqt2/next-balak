@@ -13,7 +13,7 @@ const NAV_ITEMS = [
   {
     href: '/rutas',
     label: 'Rutas',
-    match: ['/rutas', '/ruta', '/route', '/route-groups', '/coleccion-rutas'],
+    match: ['/rutas', '/ruta', '/route', '/coleccion-rutas'],
   },
   { href: '/puertos', label: 'Puertos', match: ['/puertos', '/puerto'] },
   { href: '/coffee-spots', label: 'Paradas', match: ['/coffee-spots', '/coffee'] },

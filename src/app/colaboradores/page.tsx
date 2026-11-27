@@ -11,6 +11,7 @@ export const revalidate = 600;
 export const metadata: Metadata = {
   title: 'Colaboradores',
   description: 'Marcas y proyectos que comparten nuestra forma de entender el ciclismo.',
+  alternates: { canonical: '/colaboradores' },
 };
 
 export default async function ColaboradoresPage() {

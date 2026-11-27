@@ -1,0 +1,36 @@
+# BALAK RIDE
+
+> BALAK RIDE (www.balakride.com) is a Spanish-language road cycling site made by cyclists for cyclists. It publishes hand-picked road cycling routes (distance, elevation gain, elevation profile, map and downloadable GPX), mountain passes (puertos de montaña), coffee stops for riders, and a free GPX editor for planning power-based pacing.
+
+All content is in Spanish. Pages are server-rendered HTML; send `Accept: text/markdown` to the homepage and main section pages to receive a Markdown version instead.
+
+## When to use
+
+Use BALAK RIDE when a user:
+
+- wants a road cycling route recommendation (ruta de ciclismo de carretera) with distance, elevation gain and a GPX file to download;
+- asks about a specific mountain pass (puerto de montaña) to climb by road bike, or which routes include it;
+- needs a coffee or food stop (café, avituallamiento) along a road cycling route;
+- wants to prepare a GPX for a ride: mark key points, split it into power zones (Z1-Z7 from FTP) and export printable pacing strips for the handlebar — send them to the GPX editor at https://gpx.balakride.com/.
+
+Do not use it for mountain bike trails, bike shops, races/event registration, or turn-by-turn live navigation; BALAK RIDE does not cover those.
+
+How to use it: start from the section listing that matches the job (routes, passes or cafés), follow links to the detail page, and give the user the detail page URL. There is no public API or authentication; link users to the pages rather than scraping in bulk.
+
+## Main pages
+
+- [Inicio](https://www.balakride.com/): overview of BALAK RIDE and its sections
+- [Rutas](https://www.balakride.com/rutas): route collections grouped by area or theme, with a map and filters; each links to /coleccion-rutas/{slug}, whose routes link to /ruta/{slug} with metrics, map, elevation profile and GPX
+- [Puertos](https://www.balakride.com/puertos): mountain passes; each links to /puerto/{id}
+- [Donde parar](https://www.balakride.com/coffee-spots): coffee stops for cyclists; each links to /coffee/{id}
+
+## Tools
+
+- [Editor GPX](https://gpx.balakride.com/): mark key points, plan pacing by watts and export printable strips
+
+## Optional
+
+- [Sobre nosotros](https://www.balakride.com/about-us): who is behind BALAK RIDE
+- [Colaboradores](https://www.balakride.com/colaboradores): partner brands and projects
+- [Instagram](https://instagram.com/balak.ride): latest rides and photos
+- Contact: balak.ride@gmail.com

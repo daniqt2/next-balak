@@ -8,6 +8,8 @@ import { getStopTypeLabel } from '@/helpers/coffee';
 import Image from 'next/image';
 import { Coffee, MapPin } from 'lucide-react';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
+import { breadcrumbJsonLd, cafeDescription, cafeTitle, placeJsonLd } from '@/lib/seo';
+import { serializeJsonLd } from '@/lib/structured-data';
 
 /** Revalidate every 10 min so new content appears without redeploy */
 export const revalidate = 600;
@@ -24,12 +26,25 @@ export async function generateMetadata({
     const data = await getCoffeeSpotByIdCached(id);
     const coffeeSpot = data?.interestSpot;
     if (!coffeeSpot) notFound();
-    const title = coffeeSpot.title ?? 'Punto de café';
-    const description = `Parada de café: ${title}. Ubicación y rutas que pasan por aquí.`;
+    const title = cafeTitle(coffeeSpot.title, coffeeSpot.locationName);
+    const description = cafeDescription(
+      coffeeSpot.title,
+      coffeeSpot.locationName,
+      coffeeSpot.description
+    );
+    const canonical = `/coffee/${id}`;
     return {
       title,
       description,
-      openGraph: { title: `${title} | BALAK RIDE`, description },
+      alternates: { canonical },
+      openGraph: {
+        title: `${title} | BALAK RIDE`,
+        description,
+        url: canonical,
+        ...(coffeeSpot.headerImage?.url
+          ? { images: [{ url: coffeeSpot.headerImage.url }] }
+          : {}),
+      },
     };
   } catch {
     notFound();
@@ -92,6 +107,29 @@ export default async function CoffeeSpotDetailPage({
           </div>
         </div>
 
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd([
+            placeJsonLd({
+              type: 'CafeOrCoffeeShop',
+              name: coffeeSpot.title,
+              path: `/coffee/${id}`,
+              description: cafeDescription(
+                coffeeSpot.title,
+                coffeeSpot.locationName,
+                coffeeSpot.description
+              ),
+              lat: coffeeSpot.location?.lat,
+              lon: coffeeSpot.location?.lon,
+              imageUrl: coffeeSpot.headerImage?.url,
+              locationName: coffeeSpot.locationName,
+            }),
+            breadcrumbJsonLd([
+              { name: 'Cafés', path: '/coffee-spots' },
+              { name: coffeeSpot.title ?? 'Café', path: `/coffee/${id}` },
+            ]),
+          ]) }}
+        />
         <Breadcrumbs
           items={[
             { label: 'Cafés', href: '/coffee-spots' },

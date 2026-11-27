@@ -14,9 +14,76 @@ import { Camera } from 'lucide-react';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import RouteJumpNav from '@/components/ui/RouteJumpNav';
 import { formatMetric } from '@/lib/route-utils';
+import {
+  breadcrumbJsonLd,
+  routeDescription,
+  routeJsonLd,
+  routePath,
+  decodeParam,
+  routeTitle,
+  type RouteSeoInput,
+} from '@/lib/seo';
+import { serializeJsonLd } from '@/lib/structured-data';
 
 /** Revalidate every 10 min so route updates appear without redeploy */
 export const revalidate = 600;
+
+type Loc = { lat?: number | null; lon?: number | null } | null;
+/** The subset of the Contentful route used for SEO (kept loose on purpose). */
+interface RouteSeoSource {
+  title?: string | null;
+  slug?: string | null;
+  description?: string | null;
+  length?: number | null;
+  elevation?: number | null;
+  startLocationName?: string | null;
+  endLocationName?: string | null;
+  headerImage?: { url?: string | null } | null;
+  gpx?: { url?: string | null } | null;
+  sys?: { publishedAt?: string | null; firstPublishedAt?: string | null };
+  collsCollection?: {
+    items?: ({
+      linkedFrom?: {
+        entryCollection?: {
+          items?: ({ __typename?: string; name?: string | null; location?: Loc } | null)[];
+        } | null;
+      } | null;
+    } | null)[];
+  } | null;
+  coffeStopsCollection?: {
+    items?: ({ title?: string | null; location?: Loc } | null)[];
+  } | null;
+}
+
+/** Map the Contentful route to the plain shape the SEO helpers expect. */
+function toRouteSeo(route: RouteSeoSource): RouteSeoInput {
+  const puertos = (route.collsCollection?.items ?? []).flatMap((item) => {
+    const coll = item?.linkedFrom?.entryCollection?.items?.find(
+      (e) => e?.__typename === 'Coll'
+    );
+    return coll?.name
+      ? [{ name: coll.name, lat: coll.location?.lat, lon: coll.location?.lon, type: 'puerto' as const }]
+      : [];
+  });
+  const cafes = (route.coffeStopsCollection?.items ?? []).flatMap((item) =>
+    item?.title
+      ? [{ name: item.title, lat: item.location?.lat, lon: item.location?.lon, type: 'cafe' as const }]
+      : []
+  );
+  return {
+    title: route.title,
+    slug: route.slug,
+    description: route.description,
+    length: route.length,
+    elevation: route.elevation,
+    startLocationName: route.startLocationName,
+    endLocationName: route.endLocationName,
+    imageUrl: route.headerImage?.url,
+    gpxUrl: route.gpx?.url,
+    publishedAt: route.sys?.firstPublishedAt ?? route.sys?.publishedAt,
+    stops: [...puertos, ...cafes],
+  };
+}
 
 interface RouteDetailPageProps {
   params: Promise<{ slug: string }>;
@@ -25,17 +92,26 @@ interface RouteDetailPageProps {
 export async function generateMetadata({
   params,
 }: RouteDetailPageProps): Promise<Metadata> {
-  const { slug } = await params;
+  const slug = decodeParam((await params).slug);
   try {
     const data = await getRouteBySlugCached(slug);
     const route = data?.routeCollection?.items?.[0];
     if (!route) notFound();
-    const title = route.title ?? 'Ruta';
-    const description = `Ruta de ciclismo: ${title}. Distancia, desnivel y paradas de café.`;
+    const seo = toRouteSeo(route as RouteSeoSource);
+    const title = routeTitle(seo);
+    const description = routeDescription(seo);
+    const canonical = routePath(route.slug ?? slug);
     return {
       title,
       description,
-      openGraph: { title: `${title} | BALAK RIDE`, description },
+      alternates: { canonical },
+      openGraph: {
+        title: `${title} | BALAK RIDE`,
+        description,
+        url: canonical,
+        type: 'article',
+        ...(seo.imageUrl ? { images: [{ url: seo.imageUrl }] } : {}),
+      },
     };
   } catch {
     notFound();
@@ -45,7 +121,7 @@ export async function generateMetadata({
 export default async function RouteDetailPage({
   params,
 }: RouteDetailPageProps) {
-  const { slug } = await params;
+  const slug = decodeParam((await params).slug);
   try {
     const data = await getRouteBySlugCached(slug);
     const route = data?.routeCollection?.items?.[0];
@@ -81,6 +157,18 @@ export default async function RouteDetailPage({
 
     return (
       <div className="min-h-screen" style={{ paddingTop: '64px' }}>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: serializeJsonLd([
+              routeJsonLd(toRouteSeo(route as RouteSeoSource)),
+              breadcrumbJsonLd([
+                { name: 'Rutas', path: '/rutas' },
+                { name: route.title ?? 'Ruta', path: routePath(route.slug ?? slug) },
+              ]),
+            ]),
+          }}
+        />
         {/* Hero Section */}
         <RouteHero route={route} />
 

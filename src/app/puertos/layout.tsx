@@ -1,11 +1,13 @@
 import type { Metadata } from 'next';
 
 export const metadata: Metadata = {
-  title: 'Puertos',
+  title: 'Puertos de montaña en bici',
   description:
     'Puertos de montaña que hemos subido. Desnivel, dificultad y rutas que los incluyen.',
+  alternates: { canonical: '/puertos' },
   openGraph: {
-    title: 'Puertos | BALAK RIDE',
+    url: '/puertos',
+    title: 'Puertos de montaña en bici | BALAK RIDE',
     description:
       'Puertos de montaña que hemos subido. Desnivel, dificultad y rutas que los incluyen.',
   },

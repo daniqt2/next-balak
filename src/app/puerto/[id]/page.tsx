@@ -18,6 +18,8 @@ import {
 import { notFound } from 'next/navigation';
 import Breadcrumbs from '@/components/ui/Breadcrumbs';
 import { formatMetric } from '@/lib/route-utils';
+import { breadcrumbJsonLd, placeJsonLd, puertoDescription, puertoTitle } from '@/lib/seo';
+import { serializeJsonLd } from '@/lib/structured-data';
 
 /** Revalidate every 10 min so new content appears without redeploy */
 export const revalidate = 600;
@@ -34,12 +36,19 @@ export async function generateMetadata({
     const data = await getCollByIdCached(id);
     const coll = data?.coll;
     if (!coll) notFound();
-    const title = coll.name ?? 'Puerto';
-    const description = `Puerto de montaña: ${title}. Desnivel, dificultad y rutas que lo incluyen.`;
+    const title = puertoTitle(coll.name);
+    const description = puertoDescription(coll.name);
+    const canonical = `/puerto/${id}`;
     return {
       title,
       description,
-      openGraph: { title: `${title} | BALAK RIDE`, description },
+      alternates: { canonical },
+      openGraph: {
+        title: `${title} | BALAK RIDE`,
+        description,
+        url: canonical,
+        ...(coll.header?.url ? { images: [{ url: coll.header.url }] } : {}),
+      },
     };
   } catch {
     notFound();
@@ -139,6 +148,24 @@ export default async function MountainDetailPage({
           </div>
         </div>
 
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: serializeJsonLd([
+            placeJsonLd({
+              type: 'Place',
+              name: coll.name,
+              path: `/puerto/${id}`,
+              description: puertoDescription(coll.name),
+              lat: coll.location?.lat,
+              lon: coll.location?.lon,
+              imageUrl: coll.header?.url,
+            }),
+            breadcrumbJsonLd([
+              { name: 'Puertos', path: '/puertos' },
+              { name: coll.name ?? 'Puerto', path: `/puerto/${id}` },
+            ]),
+          ]) }}
+        />
         <Breadcrumbs
           items={[
             { label: 'Puertos', href: '/puertos' },

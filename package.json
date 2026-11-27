@@ -10,7 +10,8 @@
     "codegen": "node scripts/codegen.js",
     "codegen:watch": "node scripts/codegen.js && graphql-codegen --config codegen.yml --watch",
     "format": "prettier --write .",
-    "format:check": "prettier --check ."
+    "format:check": "prettier --check .",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --import ./tests/register-ts.mjs --test 'tests/**/*.test.ts'"
   },
   "dependencies": {
     "@contentful/rich-text-html-renderer": "^17.1.5",

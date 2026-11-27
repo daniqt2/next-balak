@@ -1,6 +1,15 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  async redirects() {
+    return [
+      // Legacy duplicate of /ruta/[slug]; consolidate ranking on one URL.
+      { source: '/route/:slug', destination: '/ruta/:slug', permanent: true },
+      // Old collections listing; /rutas now lists every collection.
+      { source: '/route-groups', destination: '/rutas', permanent: true },
+    ];
+  },
+
   images: {
     /**
      * Contentful images bypass Vercel's optimizer entirely (see the loader);

@@ -5,6 +5,7 @@ import {
   createHttpLink,
 } from '@apollo/client';
 import { setContext } from '@apollo/client/link/context';
+import { fixAllCaps } from './text-case';
 
 // Use NEXT_PUBLIC_* so both server and client work; optionally set CONTENTFUL_* (no NEXT_PUBLIC_) on server for token security
 const spaceId =
@@ -48,7 +49,18 @@ const previewVariableLink = new ApolloLink((operation, forward) => {
 
 export const apolloClient = new ApolloClient({
   link: previewVariableLink.concat(authLink).concat(httpLink),
-  cache: new InMemoryCache(),
+  cache: new InMemoryCache({
+    /**
+     * Some names are typed in ALL CAPS in Contentful; show them in title case
+     * everywhere (cards, maps, page titles, JSON-LD) from this one place.
+     */
+    typePolicies: {
+      Coll: { fields: { name: { read: fixAllCaps } } },
+      InterestSpot: { fields: { title: { read: fixAllCaps } } },
+      Route: { fields: { title: { read: fixAllCaps } } },
+      RouteGroup: { fields: { title: { read: fixAllCaps } } },
+    },
+  }),
   defaultOptions: {
     watchQuery: {
       errorPolicy: 'all',
