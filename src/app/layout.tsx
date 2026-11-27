@@ -25,7 +25,7 @@ const anton = Anton({
 
 const siteTitle = 'BALAK RIDE';
 const siteDescription =
-  'Compartimos nuestras rutas favoritas y paradas de café';
+  'Encuentra rutas de ciclismo de carretera con mapa, desnivel y GPX para descargar, puertos de montaña y cafés para parar. Rutas hechas por ciclistas.';
 
 export const metadata: Metadata = {
   title: {
@@ -33,12 +33,6 @@ export const metadata: Metadata = {
     template: `%s | ${siteTitle}`,
   },
   description: siteDescription,
-  icons: {
-    icon: '/icon.svg',
-
-    shortcut: '/og-image.png',
-    apple: '/og-image.png',
-  },
   metadataBase: new URL(
     process.env.NEXT_PUBLIC_SITE_URL || 'https://www.balakride.com'
   ),

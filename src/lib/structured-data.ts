@@ -11,7 +11,7 @@ export const HOME_KNOWS_ABOUT = [
 export const HOME_TITLE = 'BALAK RIDE · Rutas de ciclismo, puertos y cafés';
 
 export const HOME_DESCRIPTION =
-  'Rutas de ciclismo, puertos de montaña y paradas de café. Compartimos nuestras rutas favoritas.';
+  'Encuentra rutas de ciclismo de carretera con mapa, desnivel y GPX para descargar, puertos de montaña y cafés para parar. Rutas hechas por ciclistas.';
 
 /** schema.org JSON-LD for the homepage: Organization + WebSite. */
 export function homeJsonLd() {

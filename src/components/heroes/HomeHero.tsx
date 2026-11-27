@@ -95,7 +95,7 @@ export default function HomeHero() {
               <h1 ref={mobileTitleRef} className="home-hero__title">
                 BALAK RIDE
               </h1>
-              <p className="home-hero__subtitle">RUTAS · PUERTOS · CAFÉ</p>
+              <p className="home-hero__subtitle">RUTAS DE CICLISMO · PUERTOS · CAFÉ</p>
             </div>
             <div className="home-hero__scroll-indicator">
               <ChevronDown className="home-hero__scroll-icon" aria-hidden />
@@ -198,7 +198,7 @@ export default function HomeHero() {
                 BALAK RIDE
               </div>
               <div className="home-hero__desktop-title-text">
-                Compartimos nuestras rutas favoritas
+                Rutas de ciclismo y puertos de montaña
               </div>
               <div className="home-hero__desktop-title-text">
                 & Paradas de café
